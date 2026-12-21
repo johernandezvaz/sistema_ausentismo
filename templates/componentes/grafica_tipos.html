@@ -1,0 +1,13 @@
+{% load ui %}<section class="card" data-tarjeta>
+  <div class="card-cabecera"><div><h2>Días por tipo</h2>{% include "componentes/periodo.html" %}</div>{% if r.tipos %}{% include "componentes/toggle.html" %}{% endif %}</div>
+  {% if r.tipos %}
+  <div data-panel="grafica">
+    <div class="lienzo"><canvas data-grafica="tipos" role="img" aria-label="Días de ausencia por tipo"></canvas></div>
+    <div class="leyenda" data-leyenda="tipos"></div>
+  </div>
+  <div class="tabla-scroll" data-panel="tabla" hidden><table>
+    <thead><tr><th>Tipo</th><th class="num">Días</th><th class="num">%</th></tr></thead>
+    <tbody>{% for t in r.tipos %}<tr><td>{% chip t.tipo %}</td><td class="num">{{ t.dias|num }}</td><td class="num">{{ t.pct|pct }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{% include "componentes/vacio.html" %}{% endif %}
+</section>

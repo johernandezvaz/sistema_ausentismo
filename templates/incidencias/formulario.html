@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}{% if incidencia.pk %}Editar{% else %}Nueva{% endif %} incidencia{% endblock %}
+{% block encabezado %}{% if incidencia.pk %}Editar incidencia{% else %}Nueva incidencia{% endif %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/incidencia.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+<form class="card formulario" method="post" id="form-incidencia" data-dias="{% url 'incidencia_dias' %}" data-incidencia="{{ incidencia.pk|default:'' }}">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ siguiente }}">
+  {% if form.non_field_errors %}<div class="ancho">{% include "componentes/errores.html" with errores=form.non_field_errors %}</div>{% endif %}
+  <div class="campo ancho">
+    <label for="buscar-empleado">Empleado</label>
+    {{ form.empleado }}
+    <div class="combo" data-url="{% url 'empleados_buscar' %}">
+      <input type="text" id="buscar-empleado" role="combobox" aria-expanded="false" aria-controls="lista-empleados" aria-autocomplete="list" autocomplete="off" placeholder="Busca por número o nombre" value="{{ empleado|default:'' }}" required>
+      <ul id="lista-empleados" role="listbox" aria-label="Empleados" hidden></ul>
+    </div>
+    {% include "componentes/errores.html" with errores=form.empleado.errors %}
+  </div>
+  <div class="campo ancho"><label for="id_tipo">Tipo</label>{{ form.tipo }}{% include "componentes/errores.html" with errores=form.tipo.errors %}</div>
+  <div class="campo"><label for="id_fecha_inicio">Fecha inicio</label>{{ form.fecha_inicio }}{% include "componentes/errores.html" with errores=form.fecha_inicio.errors %}</div>
+  <div class="campo"><label for="id_fecha_fin">Fecha fin</label>{{ form.fecha_fin }}{% include "componentes/errores.html" with errores=form.fecha_fin.errors %}</div>
+  <p class="equivale ancho" id="equivale" aria-live="polite">Elige empleado y fechas para ver los días laborables.</p>
+  <div class="campo ancho"><label for="id_comentario">Comentario (opcional)</label>{{ form.comentario }}{% include "componentes/errores.html" with errores=form.comentario.errors %}</div>
+  <div class="acciones ancho"><button class="btn btn-primary">Guardar incidencia</button><a class="btn btn-outlined" href="{% url 'incidencias' %}">Cancelar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "catalogos/lista.html" %}
+{% block columnas %}<th>Clave</th><th>Nombre</th><th>Estado</th>{% endblock %}
+{% block fila %}<td><b>{{ o.clave }}</b></td><td>{{ o.nombre }}</td><td>{% include "catalogos/estado.html" %}</td>{% endblock %}

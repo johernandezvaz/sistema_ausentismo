@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<section class="card apilado credenciales">
+  <dl><dt class="label">Usuario</dt><dd>{{ usuario.username }}</dd><dt class="label">Contraseña temporal</dt><dd><code>{{ temporal }}</code></dd></dl>
+  <p class="equivale aviso">Cópiala ahora: no se volverá a mostrar. Entrégasela solo a la persona; el sistema le pedirá cambiarla al entrar.</p>
+  <div class="acciones"><a class="btn btn-primary" href="{% url 'usuarios' %}">Listo, ya la copié</a></div>
+</section>
+{% endblock %}

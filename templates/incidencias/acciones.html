@@ -1,0 +1,1 @@
+{% if i.editable %}<a class="btn btn-ghost" href="{% url 'incidencia_editar' i.pk %}?next={{ request.get_full_path|urlencode:'' }}">Editar</a><button class="btn btn-ghost" type="button" data-dialogo="confirmar" data-accion="{% url 'incidencia_eliminar' i.pk %}" data-texto="{{ i }}">Eliminar</button>{% endif %}

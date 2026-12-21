@@ -1,0 +1,9 @@
+{% load static ui %}<!doctype html>
+<html lang="es-MX">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sin acceso</title>{% include "componentes/head.html" %}</head>
+<body><main class="login"><div class="login-card">
+  <h1>Sin acceso</h1>
+  <p>Tu usuario no tiene permiso para ver esta página. Si lo necesitas, pide a RH que revise tu rol.</p>
+  <a class="btn btn-primary" href="{% url 'dashboard' %}">Ir al dashboard</a>
+  {% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outlined">Cerrar sesión</button></form>{% endif %}
+</div></main></body></html>

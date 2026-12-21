@@ -1,0 +1,12 @@
+{% load ui %}<section class="card tabla">
+  <div class="card-cabecera"><div><h2>Ausentismo por departamento y turno</h2>{% include "componentes/periodo.html" with nota="% sobre los días programados de cada turno" %}</div></div>
+  <div class="tabla-scroll"><table class="matriz">
+    <thead><tr><th>Departamento</th>{% for t in r.turnos %}<th class="num">{{ t.nombre }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+    <tbody>{% for fila in r.por_turno %}<tr>
+      <td><a class="principal-celda" href="{% url 'departamento' fila.departamento.pk %}?{{ filtros.query_periodo }}">{{ fila.departamento.nombre }}</a></td>
+      {% for c in fila.celdas %}<td class="num">{% if c %}<b>{{ c.pct|pct }}</b><span class="caption">{{ c.ausencias|num }} de {{ c.programados|num }} días</span>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+      <td class="num"><b>{{ fila.departamento.pct|pct }}</b><span class="caption">{{ fila.departamento.plantilla|num }} persona{{ fila.departamento.plantilla|pluralize }}</span></td>
+    </tr>{% endfor %}</tbody>
+    <tfoot><tr><td><b>Total</b></td>{% for t in r.turnos %}<td class="num"><b>{{ t.pct|pct }}</b><span class="caption">{{ t.plantilla|num }} persona{{ t.plantilla|pluralize }}</span></td>{% endfor %}<td class="num"><b>{{ r.general.pct|pct }}</b></td></tr></tfoot>
+  </table></div>
+</section>

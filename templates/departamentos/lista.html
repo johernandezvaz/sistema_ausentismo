@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Departamentos{% endblock %}
+{% block encabezado %}Departamentos{% endblock %}
+{% block contenido %}
+{% include "componentes/filtros.html" %}
+<section class="card tabla">
+  {% if filas %}
+  <div class="tabla-scroll"><table>
+    <thead><tr>{% th "nombre" "Departamento" %}{% th "plantilla" "Plantilla" "num" %}{% th "programados" "Programados" "num" %}{% th "ausencias" "Ausencias" "num" %}{% th "pct" "% ausentismo" "num" %}{% th "del_total" "% del total" "num" %}<th class="desglose">Desglose</th></tr></thead>
+    <tbody>{% for d in filas %}
+      <tr data-href="{% url 'departamento' d.pk %}?{{ filtros.query_periodo }}">
+        <td><a class="principal-celda" href="{% url 'departamento' d.pk %}?{{ filtros.query_periodo }}">{{ d.nombre }}</a></td>
+        <td class="num">{{ d.plantilla|num }}</td><td class="num">{{ d.programados|num }}</td><td class="num">{{ d.ausencias|num }}</td>
+        <td class="num">{% barra_pct d maximo %}</td><td class="num">{{ d.pct_del_total|pct }}</td>
+        <td><div class="lista-chips">{% for t in d.desglose %}{% chip t.tipo t.dias %}{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="pie-tabla"><span>{{ filas|length }} departamento{{ filas|length|pluralize }}</span><span>General: <b>{{ r.general.pct|pct }}</b> · {{ r.general.ausencias|num }} de {{ r.general.programados|num }} días programados</span></div>
+  {% else %}<div class="vacio-estado"><b>Sin departamentos con empleados en este periodo</b>Prueba con otro periodo.</div>{% endif %}
+</section>
+{% if filas %}{% include "componentes/matriz_turnos.html" %}{% endif %}
+{% endblock %}

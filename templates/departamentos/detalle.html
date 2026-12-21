@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}{{ departamento }}{% endblock %}
+{% block encabezado %}Detalle de departamento{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chart-4.6.3.min.js' %}" defer></script><script src="{% static 'js/graficas.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+<section class="ficha"><h2>{{ departamento }}</h2><span>Clave {{ departamento.clave }}</span></section>
+{% include "componentes/filtros.html" with sin_departamento=True %}
+<section class="banda" aria-label="Resumen del periodo">
+  <div class="kpi"><span class="label">Ausentismo</span><span class="valor">{{ r.general.pct|pct }}</span><span class="caption">sobre {{ r.general.programados|num }} días programados</span>{% badge r.general %}</div>
+  <div class="kpi"><span class="label">Días de ausencia</span><span class="valor">{{ r.general.ausencias|num }}</span><span class="caption">en el periodo</span></div>
+  <div class="kpi"><span class="label">Personas con ausencias</span><span class="valor">{{ r.personas_con_ausencia|num }} <small>/ {{ r.personas|length|num }}</small></span><span class="caption">con al menos una ausencia / plantilla</span></div>
+  {% include "componentes/kpi_tipo.html" %}
+</section>
+<div class="fila-2-1">
+  {% include "componentes/grafica_tendencia.html" %}
+  {% include "componentes/grafica_tipos.html" %}
+</div>
+{% include "componentes/tabla_turnos.html" %}
+<section class="card tabla">
+  <div class="card-cabecera"><div><h2>Personas del departamento</h2>{% include "componentes/periodo.html" %}</div></div>
+  {% if pagina.object_list %}
+  {% include "componentes/tabla_personas.html" with personas=pagina %}
+  {% include "componentes/paginacion.html" %}
+  {% else %}<div class="vacio-estado"><b>Sin personas en este periodo</b>Prueba con otro periodo.</div>{% endif %}
+</section>
+{{ graficas|json_script:"datos-graficas" }}
+{% endblock %}

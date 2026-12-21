@@ -1,0 +1,3 @@
+{% extends "catalogos/lista.html" %}
+{% block columnas %}<th>Fecha</th><th>Descripción</th>{% endblock %}
+{% block fila %}<td class="fechas"><b>{{ o.fecha|date:"d/m/Y" }}</b><div class="caption">{{ o.fecha|date:"l" }}</div></td><td>{{ o.descripcion }}</td>{% endblock %}

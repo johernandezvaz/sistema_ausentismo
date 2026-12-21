@@ -1,0 +1,10 @@
+{% load ui %}<div class="pie-tabla">
+  <span>{{ pagina.paginator.count|num }} registro{{ pagina.paginator.count|pluralize }}</span>
+  {% if pagina.paginator.num_pages > 1 %}
+  <nav class="paginas" aria-label="Paginación">
+    {% if pagina.has_previous %}<a class="btn btn-ghost" href="{% url_con pagina=pagina.previous_page_number %}">{% icono "chevron-left" %}Anterior</a>{% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a class="btn btn-ghost" href="{% url_con pagina=pagina.next_page_number %}">Siguiente{% icono "chevron-right" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>

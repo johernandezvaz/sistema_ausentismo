@@ -1,0 +1,37 @@
+{% extends "catalogos/base.html" %}{% load ui %}
+{% block catalogo %}
+<form class="card formulario" method="post">{% csrf_token %}
+  {% if catalogo %}<div class="seccion-titulo"><h2>{% if objeto.pk %}Editar {{ catalogo.singular }}{% else %}Nuevo {{ catalogo.singular }}{% endif %}</h2>{% if objeto.pk %}<span class="caption">{{ objeto }}</span>{% endif %}</div>{% endif %}
+  {% if form.non_field_errors %}<div class="ancho">{% include "componentes/errores.html" with errores=form.non_field_errors %}</div>{% endif %}
+  {% for s in form.secciones %}
+    {% if s.titulo %}<div class="seccion-titulo"><h2>{{ s.titulo }}</h2></div>{% endif %}
+    {% if s.casillas %}
+    <fieldset class="campo ancho casillas"><legend class="solo-lector">{{ s.titulo }}</legend>
+      {% for c in s.campos %}<label class="casilla">{{ c }}{{ c.label|capfirst }}</label>{% endfor %}
+      {% for c in s.campos %}{% include "componentes/errores.html" with errores=c.errors %}{% endfor %}
+    </fieldset>
+    {% if s.descripcion %}<p class="caption ancho">{{ s.descripcion }}</p>{% endif %}
+    {% else %}
+    {% if s.descripcion %}<p class="caption ancho">{{ s.descripcion }}</p>{% endif %}
+    {% for c in s.campos %}
+      {% if c.widget_type == "checkbox" %}
+      <div class="campo ancho"><label class="casilla">{{ c }}{{ c.label|capfirst }}</label>{% if c.help_text %}<span class="caption">{{ c.help_text }}</span>{% endif %}{% include "componentes/errores.html" with errores=c.errors %}</div>
+      {% else %}
+      <div class="campo{% if c.field.ancho %} ancho{% endif %}"><label for="{{ c.id_for_label }}">{{ c.label|capfirst }}{% if not c.field.required %} (opcional){% endif %}</label>{{ c }}{% if c.help_text %}<span class="caption">{{ c.help_text }}</span>{% endif %}{% include "componentes/errores.html" with errores=c.errors %}</div>
+      {% endif %}
+    {% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% if catalogo.clave == "tipos" and objeto.pk %}<p class="equivale ancho">Color actual: {% chip objeto %}</p>{% endif %}
+  <div class="acciones ancho"><button class="btn btn-primary">Guardar</button>{% if catalogo %}<a class="btn btn-outlined" href="{% url 'catalogo' catalogo.clave %}">Cancelar</a>{% endif %}</div>
+</form>
+{% if historial %}
+<section class="card tabla historial">
+  <div class="card-cabecera"><h2>Historial de departamento y turno</h2></div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Departamento</th><th>Turno</th><th>Desde</th><th>Hasta</th></tr></thead>
+    <tbody>{% for a in historial %}<tr><td>{{ a.departamento }}</td><td>{{ a.turno|default:"Sin turno" }}</td><td class="fechas">{{ a.desde|date:"d/m/Y" }}</td><td class="fechas">{{ a.hasta|date:"d/m/Y"|default:"Actual" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

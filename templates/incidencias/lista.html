@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Incidencias{% endblock %}
+{% block encabezado %}Incidencias{% endblock %}
+{% block acciones %}{% if puede_capturar %}<a class="btn btn-primary" href="{% url 'incidencia_nueva' %}">{% icono "plus" %}Nueva incidencia</a>{% endif %}{% endblock %}
+{% block contenido %}
+{% include "componentes/filtros.html" with con_busqueda=True %}
+<section class="card tabla">
+  {% if pagina.object_list %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Empleado</th><th>Departamento</th><th>Tipo</th><th>Fechas</th><th class="num" title="Días laborables">Días</th><th>Comentario</th><th>Registró</th>{% if puede_capturar %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for i in pagina %}<tr>
+      <td><a class="principal-celda" href="{% url 'empleado' i.empleado.pk %}?{{ filtros.query_periodo }}">{{ i.empleado.nombre }}</a><div class="caption">{{ i.empleado.numero }}</div></td>
+      <td>{{ i.departamentos|join:", "|default:i.empleado.departamento }}</td><td>{% chip i.tipo %}</td><td class="fechas">{{ i.rango }}</td><td class="num">{{ i.dias|num }}</td>
+      <td>{{ i.comentario|default:"—" }}</td><td>{{ i.registrado_por|default:"—" }}</td>
+      {% if puede_capturar %}<td class="acciones-celda">{% include "incidencias/acciones.html" %}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "componentes/paginacion.html" %}
+  {% else %}<div class="vacio-estado"><b>Sin incidencias que coincidan</b>Cambia el periodo, los filtros o la búsqueda.</div>{% endif %}
+</section>
+{% endblock %}

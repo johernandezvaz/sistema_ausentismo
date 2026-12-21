@@ -1,0 +1,30 @@
+{% extends "catalogos/base.html" %}{% load ui %}
+{% block acciones %}<a class="btn btn-primary" href="{% url 'catalogo_nuevo' catalogo.clave %}">{% icono "plus" %}Nuevo {{ catalogo.singular }}</a>{% endblock %}
+{% block catalogo %}
+{% if catalogo.busqueda %}
+<form class="filtros" method="get" role="search">
+  <label class="buscar"><span class="solo-lector">Buscar</span>{% icono "search" %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar {{ catalogo.titulo|lower }}"></label>
+  {% if q %}<a class="btn btn-ghost" href="{% url 'catalogo' catalogo.clave %}">{% icono "x" %}Quitar búsqueda</a>{% endif %}
+</form>
+{% endif %}
+<section class="card tabla">
+  {% if pagina.object_list %}
+  <div class="tabla-scroll"><table>
+    <thead><tr>{% block columnas %}{% endblock %}<th></th></tr></thead>
+    <tbody>{% for o in pagina %}<tr>
+      {% block fila %}{% endblock %}
+      <td class="acciones-celda"><a class="btn btn-ghost" href="{% url 'catalogo_editar' catalogo.clave o.pk %}">Editar</a><button class="btn btn-ghost" type="button" data-dialogo="eliminar-catalogo" data-accion="{% url 'catalogo_eliminar' catalogo.clave o.pk %}" data-texto="{{ o }}">Eliminar</button></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "componentes/paginacion.html" %}
+  {% elif q %}<div class="vacio-estado"><b>Sin resultados</b>Nada coincide con «{{ q }}».</div>
+  {% else %}<div class="vacio-estado"><b>Aún no hay {{ catalogo.titulo|lower }}</b><a href="{% url 'catalogo_nuevo' catalogo.clave %}">Agrega el primero</a>.</div>{% endif %}
+</section>
+<dialog id="eliminar-catalogo" aria-labelledby="eliminar-catalogo-titulo">
+  <form method="post">{% csrf_token %}
+    <h2 id="eliminar-catalogo-titulo">Eliminar {{ catalogo.singular }}</h2>
+    <p>Se eliminará: <b data-texto></b>. Esta acción no se puede deshacer.</p>
+    <div class="acciones"><button class="btn btn-outlined" type="button" data-cerrar>Cancelar</button><button class="btn btn-danger">Eliminar</button></div>
+  </form>
+</dialog>
+{% endblock %}

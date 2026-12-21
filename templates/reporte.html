@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Reporte{% endblock %}
+{% block encabezado %}Reporte{% endblock %}
+{% block acciones %}<a class="btn btn-primary" href="{% url 'reporte_excel' %}?{{ filtros.query }}">{% icono "download" %}Descargar Excel</a>{% endblock %}
+{% block contenido %}
+{% include "componentes/filtros.html" %}
+<section class="banda" aria-label="Resumen del reporte">
+  <div class="kpi"><span class="label">Ausentismo general</span><span class="valor">{{ r.general.pct|pct }}</span><span class="caption">sobre {{ r.general.programados|num }} días programados</span>{% badge r.general %}</div>
+  <div class="kpi"><span class="label">Días de ausencia</span><span class="valor">{{ r.general.ausencias|num }}</span><span class="caption">en el periodo</span></div>
+  <div class="kpi"><span class="label">Personas con ausencias</span><span class="valor">{{ r.personas_con_ausencia|num }} <small>/ {{ r.personas|length|num }}</small></span><span class="caption">con al menos una ausencia / plantilla</span></div>
+  {% include "componentes/kpi_tipo.html" %}
+</section>
+<section class="card">
+  <div class="card-cabecera"><div><h2>Contenido del archivo</h2>{% include "componentes/periodo.html" %}</div></div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Hoja</th><th>Qué incluye</th></tr></thead>
+    <tbody>
+      <tr><td>Resumen</td><td>Cifras generales y las 10 personas con más ausencias</td></tr>
+      <tr><td>Por departamento</td><td>Plantilla, días, %, % del total, desglose por tipo y gráficas</td></tr>
+      <tr><td>Por persona</td><td>Todas las personas con días, eventos, %, semáforo y desglose por tipo</td></tr>
+      <tr><td>Por tipo</td><td>Días y % de cada tipo de ausentismo</td></tr>
+      <tr><td>Detalle de incidencias</td><td>Cada incidencia con fechas, días en el periodo, comentario y quién la registró</td></tr>
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

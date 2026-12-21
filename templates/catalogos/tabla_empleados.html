@@ -1,0 +1,5 @@
+{% extends "catalogos/lista.html" %}
+{% block columnas %}<th>Empleado</th><th>Departamento</th><th>Turno</th><th>Puesto</th><th>Ingreso</th><th>Baja</th><th>Estado</th>{% endblock %}
+{% block fila %}<td><a class="principal-celda" href="{% url 'empleado' o.pk %}">{{ o.nombre }}</a><div class="caption">{{ o.numero }}</div></td>
+<td>{{ o.departamento }}</td><td>{{ o.turno|default:"Sin turno" }}</td><td>{{ o.puesto|default:"—" }}</td>
+<td class="fechas">{{ o.fecha_ingreso|date:"d/m/Y" }}</td><td class="fechas">{{ o.fecha_baja|date:"d/m/Y"|default:"—" }}</td><td>{% include "catalogos/estado.html" %}</td>{% endblock %}

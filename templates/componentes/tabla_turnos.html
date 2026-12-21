@@ -1,0 +1,13 @@
+{% load ui %}<section class="card tabla">
+  <div class="card-cabecera"><div><h2>Ausentismo por turno</h2>{% include "componentes/periodo.html" %}</div></div>
+  {% if r.turnos %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Turno</th><th class="num">Plantilla</th><th class="num">Programados</th><th class="num">Ausencias</th><th class="num">% ausentismo</th><th class="desglose">Desglose</th></tr></thead>
+    <tbody>{% for t in r.turnos %}<tr>
+      <td class="sin-corte"><b>{{ t.nombre }}</b></td><td class="num">{{ t.plantilla|num }}</td><td class="num">{{ t.programados|num }}</td><td class="num">{{ t.ausencias|num }}</td>
+      <td class="num">{% barra_pct t max_turnos %}</td>
+      <td><div class="lista-chips">{% for d in t.desglose %}{% chip d.tipo d.dias %}{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="vacio-estado"><b>Sin personas en este periodo</b>Prueba con otro periodo.</div>{% endif %}
+</section>

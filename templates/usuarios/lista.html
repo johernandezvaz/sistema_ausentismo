@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Usuarios{% endblock %}
+{% block encabezado %}Usuarios{% endblock %}
+{% block acciones %}<a class="btn btn-primary" href="{% url 'usuario_nuevo' %}">{% icono "plus" %}Nuevo usuario</a>{% endblock %}
+{% block contenido %}
+<section class="card tabla">
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Usuario</th><th>Rol</th><th>Departamentos</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
+    <tbody>{% for u in usuarios %}<tr>
+      <td><b>{{ u.username }}</b>{% if u.get_full_name %}<div class="caption">{{ u.get_full_name }}</div>{% endif %}</td>
+      <td>{% if u.is_superuser %}Super admin{% else %}{{ u.perfil.get_rol_display|default:"Sin rol" }}{% endif %}</td>
+      <td>{% if u.perfil.rol == "supervisor" and not u.is_superuser %}{{ u.perfil.departamentos.all|join:", "|default:"Sin asignar" }}{% else %}Todos{% endif %}</td>
+      <td>{% if not u.is_active %}Inactivo{% elif u.perfil.debe_cambiar_contrasena %}Contraseña temporal{% else %}Activo{% endif %}</td>
+      <td>{{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+      <td class="acciones-celda"><a class="btn btn-ghost" href="{% url 'admin:auth_user_change' u.pk %}">Editar</a>{% if u.perfil and not u.is_superuser %}<button class="btn btn-ghost" type="button" data-dialogo="restablecer" data-accion="{% url 'usuario_restablecer' u.pk %}" data-texto="{{ u.username }}">Restablecer contraseña</button>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="pie-tabla"><span>{{ usuarios|length }} usuario{{ usuarios|length|pluralize }}</span></div>
+</section>
+<dialog id="restablecer" aria-labelledby="restablecer-titulo">
+  <form method="post">{% csrf_token %}
+    <h2 id="restablecer-titulo">Restablecer contraseña</h2>
+    <p>Se generará una contraseña temporal para <b data-texto></b>. La actual dejará de funcionar y se cerrarán sus sesiones.</p>
+    <div class="acciones"><button class="btn btn-outlined" type="button" data-cerrar>Cancelar</button><button class="btn btn-primary">Restablecer</button></div>
+  </form>
+</dialog>
+{% endblock %}

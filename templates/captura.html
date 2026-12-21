@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}Captura diaria{% endblock %}
+{% block encabezado %}Captura diaria{% endblock %}
+{% block scripts %}<script src="{% static 'js/captura.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+{% if not departamentos %}
+<div class="card vacio-estado"><b>No tienes departamentos asignados</b>Pide a RH que asigne tus departamentos para empezar a capturar.</div>
+{% else %}
+<form class="card captura-cabecera" method="get" id="elegir">
+  <div class="campo"><label for="departamento">Departamento</label>
+    <select id="departamento" name="departamento">{% for d in departamentos %}<option value="{{ d.pk }}"{% if d == departamento %} selected{% endif %}>{{ d.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="fecha">Fecha</label><input type="date" id="fecha" name="fecha" value="{{ fecha|date:'Y-m-d' }}" required></div>
+  <noscript><button class="btn btn-outlined">Ver</button></noscript>
+  <span class="contador" id="contador" aria-live="polite"></span>
+</form>
+{% if filas %}
+<form class="apilado" method="post" id="captura">{% csrf_token %}
+  <input type="hidden" name="departamento" value="{{ departamento.pk }}">
+  <input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+  <div class="capturas">{% for f in filas %}{% with e=f.empleado i=f.incidencia %}
+    {% if f.bloqueada %}
+    <div class="captura bloqueada" data-ausente>
+      <div><b>{{ e.nombre }}</b><span class="caption">{{ e.numero }}{% if e.puesto %} · {{ e.puesto }}{% endif %}</span></div>
+      <div class="detalle">{% icono "lock" %}{% chip i.tipo %}<span>{{ i.rango }}</span>{% if f.editable %}<a href="{% url 'incidencia_editar' i.pk %}?next={{ request.get_full_path|urlencode:'' }}">Editar incidencia</a>{% endif %}</div>
+    </div>
+    {% else %}
+    <div class="captura{% if i %} marcada{% endif %}" data-fila>
+      <div><b>{{ e.nombre }}</b><span class="caption">{{ e.numero }}{% if e.puesto %} · {{ e.puesto }}{% endif %}</span></div>
+      <div>
+        <input type="hidden" name="previa_{{ e.pk }}" value="{{ f.version }}">
+        <select name="tipo_{{ e.pk }}" aria-label="Tipo de ausencia de {{ e.nombre }}">
+          <option value="">Asistió</option>
+          {% if i and not i.tipo.activo %}<option value="{{ i.tipo.pk }}" data-color="{{ i.tipo.hex }}" selected>{{ i.tipo }}</option>{% endif %}
+          {% for t in tipos %}<option value="{{ t.pk }}" data-color="{{ t.hex }}"{% if i.tipo_id == t.pk %} selected{% endif %}>{{ t.nombre }}</option>{% endfor %}
+        </select>
+        <span class="tipo-chip chip-actual" hidden><i class="punto"></i><span></span></span>
+      </div>
+      <input type="text" name="comentario_{{ e.pk }}" value="{{ i.comentario|default:'' }}" maxlength="255" placeholder="Comentario (opcional)" aria-label="Comentario de {{ e.nombre }}">
+    </div>
+    {% endif %}
+  {% endwith %}{% endfor %}</div>
+  {% if descansan %}<p class="caption">{{ descansan }} empleado{{ descansan|pluralize }} no aparece{{ descansan|pluralize:",n" }} porque descansa{{ descansan|pluralize:",n" }} ese día según su turno.</p>{% endif %}
+  <div class="barra-fija"><span class="muted" id="pendiente" hidden>Hay cambios sin guardar</span><button class="btn btn-primary">Guardar captura</button></div>
+</form>
+{% else %}
+<div class="card vacio-estado"><b>Nadie labora en {{ departamento }} el {{ fecha|date:"d/m/Y" }}</b>{% if descansan %}Es día inhábil o de descanso para sus turnos.{% else %}El departamento no tiene empleados activos en esa fecha.{% endif %} Elige otra fecha o departamento.</div>
+{% endif %}
+{% endif %}
+{% endblock %}

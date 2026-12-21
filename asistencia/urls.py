@@ -1,0 +1,47 @@
+from django.contrib.auth import views as auth
+from django.urls import path
+
+from .views import (
+    captura,
+    catalogos,
+    dashboard,
+    departamentos,
+    empleados,
+    importar,
+    incidencias,
+    reporte,
+    tutorial,
+    usuarios,
+)
+
+urlpatterns = [
+    path("login/", auth.LoginView.as_view(redirect_authenticated_user=True), name="login"),
+    path("logout/", auth.LogoutView.as_view(), name="logout"),
+    path("contrasena/", usuarios.CambiarContrasena.as_view(), name="cambiar_contrasena"),
+    path("", dashboard.dashboard, name="dashboard"),
+    path("tutorial/visto/", tutorial.visto, name="tutorial_visto"),
+    path("empleados/", empleados.lista, name="empleados"),
+    path("empleados/buscar/", empleados.buscar, name="empleados_buscar"),
+    path("empleados/<int:pk>/", empleados.detalle, name="empleado"),
+    path("departamentos/", departamentos.lista, name="departamentos"),
+    path("departamentos/<int:pk>/", departamentos.detalle, name="departamento"),
+    path("incidencias/", incidencias.lista, name="incidencias"),
+    path("incidencias/nueva/", incidencias.editar, name="incidencia_nueva"),
+    path("incidencias/dias/", incidencias.contar_dias, name="incidencia_dias"),
+    path("incidencias/<int:pk>/editar/", incidencias.editar, name="incidencia_editar"),
+    path("incidencias/<int:pk>/eliminar/", incidencias.eliminar, name="incidencia_eliminar"),
+    path("captura/", captura.captura, name="captura"),
+    path("importar/", importar.importar, name="importar"),
+    path("importar/plantilla/<str:clase>/", importar.plantilla, name="importar_plantilla"),
+    path("usuarios/", usuarios.lista, name="usuarios"),
+    path("usuarios/nuevo/", usuarios.crear, name="usuario_nuevo"),
+    path("usuarios/<int:pk>/restablecer/", usuarios.restablecer, name="usuario_restablecer"),
+    path("reporte/", reporte.reporte, name="reporte"),
+    path("reporte/excel/", reporte.excel, name="reporte_excel"),
+    path("catalogos/", catalogos.inicio, name="catalogos"),
+    path("catalogos/configuracion/", catalogos.configuracion, name="catalogo_configuracion"),
+    path("catalogos/<slug:clave>/", catalogos.lista, name="catalogo"),
+    path("catalogos/<slug:clave>/nuevo/", catalogos.editar, name="catalogo_nuevo"),
+    path("catalogos/<slug:clave>/<int:pk>/", catalogos.editar, name="catalogo_editar"),
+    path("catalogos/<slug:clave>/<int:pk>/eliminar/", catalogos.eliminar, name="catalogo_eliminar"),
+]

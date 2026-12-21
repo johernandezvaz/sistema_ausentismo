@@ -1,0 +1,43 @@
+{% load ui %}<form class="filtros" method="get" data-filtros>
+  <div class="segmentado" role="group" aria-label="Periodo" data-tour="periodo">
+    {% for s in filtros.segmentos %}<a href="{% url_con periodo=s.clave desde=s.desde hasta=s.hasta pagina='' %}"{% if s.activo %} class="activo" aria-current="true"{% endif %}>{{ s.etiqueta }}</a>{% endfor %}
+    <button type="button" data-personalizado{% if filtros.periodo == "personalizado" %} class="activo"{% endif %} aria-controls="rango" aria-expanded="{% if filtros.periodo == 'personalizado' %}true{% else %}false{% endif %}">Personalizado</button>
+  </div>
+  <div class="rango" id="rango"{% if filtros.periodo != "personalizado" %} hidden{% endif %}>
+    <input type="date" name="desde" value="{{ filtros.desde|date:'Y-m-d' }}" aria-label="Desde" required>
+    <span class="muted">a</span>
+    <input type="date" name="hasta" value="{{ filtros.hasta|date:'Y-m-d' }}" aria-label="Hasta" required>
+    <button class="btn btn-ghost">Aplicar</button>
+  </div>
+  <input type="hidden" name="periodo" value="{{ filtros.periodo }}">
+  {% if orden %}<input type="hidden" name="orden" value="{{ orden }}">{% endif %}
+  {% if not sin_departamento %}
+  <select name="departamento" aria-label="Departamento" data-tour="filtros">
+    <option value="">Todos los departamentos</option>
+    {% for d in departamentos_opciones %}<option value="{{ d.pk }}"{% if d == filtros.departamento %} selected{% endif %}>{{ d.nombre }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <select name="tipo" aria-label="Tipo de ausentismo" data-tour="filtros">
+    <option value="">Todos los tipos</option>
+    {% for t in tipos_opciones %}<option value="{{ t.pk }}"{% if t == filtros.tipo %} selected{% endif %}>{{ t.nombre }}</option>{% endfor %}
+  </select>
+  <select name="turno" aria-label="Turno" data-tour="filtros">
+    <option value="">Todos los turnos</option>
+    {% for t in turnos_opciones %}<option value="{{ t.pk }}"{% if t == filtros.turno %} selected{% endif %}>{{ t.nombre }}</option>{% endfor %}
+  </select>
+  {% if con_busqueda %}
+  <div class="buscar">{% icono "search" %}<input type="search" name="q" value="{{ q }}" placeholder="Número o nombre" aria-label="Buscar empleado"></div>
+  {% endif %}
+  {% if con_reporte %}
+  <a class="btn btn-outlined empuja" href="{% url 'reporte_excel' %}?{{ filtros.query }}" data-tour="excel">{% icono "download" %}Descargar reporte</a>
+  {% endif %}
+</form>
+{% if filtros.error %}<p class="error" role="alert">{% icono "circle-alert" %}{{ filtros.error }}</p>{% endif %}
+{% if filtros.departamento and not sin_departamento or filtros.tipo or filtros.turno or q %}
+<div class="chips" aria-label="Filtros activos">
+  {% if filtros.departamento and not sin_departamento %}<a class="filter-chip" href="{% url_con departamento='' pagina='' %}" aria-label="Quitar filtro {{ filtros.departamento }}">{{ filtros.departamento }}{% icono "x" %}</a>{% endif %}
+  {% if filtros.tipo %}<a class="filter-chip" href="{% url_con tipo='' pagina='' %}" aria-label="Quitar filtro {{ filtros.tipo }}">{{ filtros.tipo }}{% icono "x" %}</a>{% endif %}
+  {% if filtros.turno %}<a class="filter-chip" href="{% url_con turno='' pagina='' %}" aria-label="Quitar filtro {{ filtros.turno }}">{{ filtros.turno }}{% icono "x" %}</a>{% endif %}
+  {% if q %}<a class="filter-chip" href="{% url_con q='' pagina='' %}" aria-label="Quitar búsqueda">“{{ q }}”{% icono "x" %}</a>{% endif %}
+</div>
+{% endif %}

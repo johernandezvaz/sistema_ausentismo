@@ -1,0 +1,8 @@
+{% load ui %}<section class="card" data-tarjeta>
+  <div class="card-cabecera"><div><h2>Tendencia del ausentismo %</h2>{% if r.tendencia_semanal %}{% include "componentes/periodo.html" with nota="por semana" %}{% else %}{% include "componentes/periodo.html" with nota="por mes" %}{% endif %}</div>{% include "componentes/toggle.html" %}</div>
+  <div data-panel="grafica"><div class="lienzo"><canvas data-grafica="tendencia" role="img" aria-label="Tendencia del porcentaje de ausentismo"></canvas></div></div>
+  <div class="tabla-scroll" data-panel="tabla" hidden><table>
+    <thead><tr><th>Periodo</th><th class="num">Días programados</th><th class="num">Días de ausencia</th><th class="num">% ausentismo</th></tr></thead>
+    <tbody>{% for p in r.tendencia %}<tr><td>{{ p.desde|date:"d/m/Y" }} al {{ p.hasta|date:"d/m/Y" }}</td><td class="num">{{ p.programados|num }}</td><td class="num">{{ p.ausencias|num }}</td><td class="num">{{ p.pct|pct }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

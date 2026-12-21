@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Empleados{% endblock %}
+{% block encabezado %}Empleados{% endblock %}
+{% block contenido %}
+{% include "componentes/filtros.html" with con_busqueda=True %}
+<section class="card tabla">
+  {% if pagina.object_list %}
+  {% include "componentes/tabla_personas.html" with personas=pagina %}
+  {% include "componentes/paginacion.html" %}
+  {% else %}<div class="vacio-estado"><b>Sin empleados que coincidan</b>Cambia la búsqueda, el departamento o el periodo.</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% load ui %}<div class="tabla-scroll"><table>
+  <thead><tr>
+    {% if simple %}<th>Nombre</th><th>Departamento</th><th class="num">Programados</th><th class="num">Ausencias</th><th class="num">Eventos</th><th class="num">% ausentismo</th>
+    {% else %}{% th "nombre" "Nombre" %}{% th "departamento" "Departamento" %}{% th "programados" "Programados" "num" %}{% th "ausencias" "Ausencias" "num" %}{% th "eventos" "Eventos" "num" %}{% th "pct" "% ausentismo" "num" %}{% endif %}
+    <th class="desglose">Desglose</th>
+  </tr></thead>
+  <tbody>{% for p in personas %}
+    <tr data-href="{% url 'empleado' p.pk %}?{{ filtros.query_periodo }}">
+      <td><a class="principal-celda" href="{% url 'empleado' p.pk %}?{{ filtros.query_periodo }}">{{ p.nombre }}</a><div class="caption">{{ p.numero }}{% if not p.activo %} · baja{% endif %}</div></td>
+      <td>{{ p.departamento }}</td>
+      <td class="num">{{ p.programados|num }}</td><td class="num">{{ p.ausencias|num }}</td><td class="num">{{ p.eventos|num }}</td>
+      <td class="num">{% barra_pct p maximo %}</td>
+      <td><div class="lista-chips">{% for t in p.desglose %}{% chip t.tipo t.dias %}{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>

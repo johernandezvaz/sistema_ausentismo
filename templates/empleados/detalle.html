@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}{{ empleado.nombre }}{% endblock %}
+{% block encabezado %}Detalle de empleado{% endblock %}
+{% block acciones %}{% if es_admin %}<a class="btn btn-outlined" href="{% url 'catalogo_editar' 'empleados' empleado.pk %}">{% icono "pencil" %}Editar datos</a>{% endif %}{% if puede_capturar %}<a class="btn btn-primary" href="{% url 'incidencia_nueva' %}?empleado={{ empleado.pk }}&next={{ request.get_full_path|urlencode:'' }}">{% icono "plus" %}Nueva incidencia</a>{% endif %}{% endblock %}
+{% block contenido %}
+<section class="ficha">
+  <h2>{{ empleado.nombre }}</h2>
+  <span>Núm. {{ empleado.numero }}</span>
+  <span>{{ empleado.departamento }}</span>
+  {% if empleado.puesto %}<span>{{ empleado.puesto }}</span>{% endif %}
+  <span>{% if empleado.turno %}{{ empleado.turno }} ({{ empleado.turno.dias_texto }}){% else %}Sin turno asignado{% endif %}</span>
+  <span class="muted">Ingreso {{ empleado.fecha_ingreso|date:"d/m/Y" }}{% if empleado.fecha_baja %} · Baja {{ empleado.fecha_baja|date:"d/m/Y" }}{% endif %}</span>
+</section>
+{% include "componentes/filtros.html" with sin_departamento=True %}
+<section class="banda" aria-label="Resumen del periodo">
+  <div class="kpi"><span class="label">Ausentismo</span><span class="valor">{{ r.general.pct|pct }}</span><span class="caption">sobre {{ r.general.programados|num }} días programados</span>{% badge r.general %}</div>
+  <div class="kpi"><span class="label">Días de ausencia</span><span class="valor">{{ r.general.ausencias|num }}</span><span class="caption">en el periodo</span></div>
+  <div class="kpi"><span class="label">Eventos</span><span class="valor">{{ persona.eventos|default:0 }}</span><span class="caption">incidencias con ausencia</span></div>
+  {% include "componentes/kpi_tipo.html" %}
+</section>
+<section class="card">
+  <div class="card-cabecera"><div><h2>Calendario del periodo</h2>{% include "componentes/periodo.html" %}</div></div>
+  <div class="meses">{% for m in meses %}
+    <div class="mes"><h3>{{ m.fecha|date:"F Y" }}</h3>
+      <div class="mes-dias">
+        <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+        {% for _ in m.huecos %}<span></span>{% endfor %}
+        {% for d in m.dias %}<div class="dia {{ d.clase }}" title="{{ d.fecha|date:'d/m/Y' }} · {{ d.titulo }}"{% if d.tipo %} style="--tipo:{{ d.tipo.hex }}"{% endif %}>{{ d.fecha.day }}{% if d.tipo %}<small>{{ d.tipo.clave }}</small>{% endif %}</div>{% endfor %}
+      </div>
+    </div>{% endfor %}
+  </div>
+  <div class="leyenda">{% for t in tipos_calendario %}<span><i class="punto" style="background:{{ t.hex }}"></i>{{ t.clave }} · {{ t.nombre }}</span>{% endfor %}<span class="muted">Fondo gris: descanso o día inhábil</span></div>
+</section>
+<section class="card tabla">
+  <div class="card-cabecera"><h2>Historial de incidencias</h2></div>
+  {% if historial %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Fechas</th><th>Tipo</th><th class="num">Días laborables</th><th>Comentario</th><th>Registró</th>{% if puede_capturar %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for i in historial %}<tr><td class="fechas">{{ i.rango }}</td><td>{% chip i.tipo %}</td><td class="num">{{ i.dias|num }}</td><td>{{ i.comentario|default:"—" }}</td><td>{{ i.registrado_por|default:"—" }}</td>{% if puede_capturar %}<td class="acciones-celda">{% include "incidencias/acciones.html" %}</td>{% endif %}</tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="vacio-estado"><b>Sin incidencias en este periodo</b>Prueba con un periodo más amplio.</div>{% endif %}
+</section>
+{% if asignaciones|length > 1 %}
+<section class="card tabla">
+  <div class="card-cabecera"><div><h2>Historial de departamento y turno</h2><p class="caption">Cada ausencia cuenta en el departamento vigente en su fecha.</p></div></div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Departamento</th><th>Turno</th><th>Desde</th><th>Hasta</th></tr></thead>
+    <tbody>{% for a in asignaciones %}<tr><td>{{ a.departamento }}</td><td>{{ a.turno|default:"—" }}</td><td>{{ a.desde|date:"d/m/Y" }}</td><td>{{ a.hasta|date:"d/m/Y"|default:"Actual" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}Importar{% endblock %}
+{% block encabezado %}Importar{% endblock %}
+{% block scripts %}<script src="{% static 'js/importar.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+<form class="card apilado" method="post" enctype="multipart/form-data" id="importar">{% csrf_token %}
+  <div class="importar-opciones">
+    <div class="segmentado" role="radiogroup" aria-label="Qué se importa">
+      {% for valor, texto in form.fields.clase.choices %}<label><input type="radio" name="clase" value="{{ valor }}" data-plantilla="{% url 'importar_plantilla' valor %}"{% if valor == clase %} checked{% endif %}>{{ texto }}</label>{% endfor %}
+    </div>
+    <a class="btn btn-outlined" id="plantilla" href="{% url 'importar_plantilla' clase %}">{% icono "download" %}Descargar plantilla</a>
+  </div>
+  <label class="dropzone" id="zona">
+    {% icono "upload" %}
+    <b id="nombre-archivo">Arrastra aquí tu archivo o haz clic para elegirlo</b>
+    <span class="caption">.xlsx o .csv, hasta 10 MB</span>
+    <input class="solo-lector" type="file" name="archivo" accept=".xlsx,.csv" required>
+  </label>
+  <div id="errores-archivo">{% include "componentes/errores.html" with errores=form.archivo.errors %}</div>
+  <div class="campo" id="campo-ingreso"{% if clase != "empleados" %} hidden{% endif %}>
+    <label for="id_fecha_ingreso">Fecha de inicio para empleados sin fecha de ingreso</label>
+    {{ form.fecha_ingreso }}
+    <span class="caption">Solo aplica a empleados nuevos cuyo archivo no trae fecha de ingreso; su ausentismo se mide desde ese día.</span>
+    {% include "componentes/errores.html" with errores=form.fecha_ingreso.errors %}
+  </div>
+  <div class="importar-opciones">
+    <label class="casilla"><input type="checkbox" name="solo_validar"{% if form.solo_validar.value or not form.is_bound %} checked{% endif %}>Solo validar, sin guardar</label>
+    <button class="btn btn-primary">Validar archivo</button>
+  </div>
+  <p class="caption">Reimportar el mismo archivo no duplica registros: los empleados se actualizan por número y las incidencias idénticas se omiten.</p>
+</form>
+<div id="resultado" class="apilado" aria-live="polite">
+{% if r %}
+<section class="card tabla">
+  <div class="card-cabecera">
+    <div><h2>{% if r.solo_validar %}Validación terminada: no se guardó nada{% else %}Importación terminada{% endif %}</h2><p class="caption">{{ r.total|num }} fila{{ r.total|pluralize }} revisada{{ r.total|pluralize }} de {{ clase }}</p></div>
+    <div class="conteos">
+      <span class="badge badge-ok">{% icono "check" %}{{ r.validas|num }} válida{{ r.validas|pluralize }}</span>
+      {% if r.errores %}<span class="badge badge-critical">{% icono "x" %}{{ r.con_error|num }} con error</span>{% endif %}
+    </div>
+  </div>
+  <div class="pie-tabla"><span>Nuevas: <b>{{ r.creados|num }}</b> · Actualizadas: <b>{{ r.actualizados|num }}</b> · Sin cambios: <b>{{ r.sin_cambios|num }}</b></span>{% if r.errores %}<span>{% if r.solo_validar %}Al importar, las filas con error se omitirán.{% else %}Las filas con error no se importaron.{% endif %}</span>{% endif %}</div>
+  {% if errores %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th class="num">Fila</th><th>Columna</th><th>Motivo</th></tr></thead>
+    <tbody>{% for fila, columna, motivo in errores %}<tr><td class="num">{{ fila }}</td><td>{{ columna|default:"—" }}</td><td>{{ motivo }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if errores|length < r.errores|length %}<p class="pie-tabla">Se muestran los primeros {{ errores|length }} de {{ r.errores|length|num }} errores.</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% load static ui %}<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Asistencia{% endblock %} · Dashboard de Asistencia</title>
+  {% include "componentes/head.html" %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="{% url 'dashboard' %}"><img src="{% static 'safe-demo_logo-blc-Photoroom.png' %}" alt="Inicio" width="750" height="520"></a>
+    <nav class="nav" aria-label="Principal">
+      {% include "componentes/nav.html" with clave="dashboard" icono_nav="layout-dashboard" texto="Dashboard" %}
+      {% include "componentes/nav.html" with clave="empleados" icono_nav="users" texto="Empleados" %}
+      {% include "componentes/nav.html" with clave="departamentos" icono_nav="building-2" texto="Departamentos" %}
+      {% include "componentes/nav.html" with clave="incidencias" icono_nav="calendar-x-2" texto="Incidencias" %}
+      {% if puede_capturar %}{% include "componentes/nav.html" with clave="captura" icono_nav="clipboard-check" texto="Captura diaria" %}{% endif %}
+      {% if es_superadmin %}{% include "componentes/nav.html" with clave="importar" icono_nav="upload" texto="Importar" %}{% endif %}
+      {% include "componentes/nav.html" with clave="reporte" icono_nav="file-spreadsheet" texto="Reporte" %}
+      {% if es_superadmin %}{% include "componentes/nav.html" with clave="usuarios" icono_nav="user-cog" texto="Usuarios" %}{% endif %}
+      {% if es_admin %}{% include "componentes/nav.html" with clave="catalogos" icono_nav="settings" texto="Catálogos" %}{% endif %}
+    </nav>
+    <div class="usuario">
+      <div>
+        <span class="avatar" aria-hidden="true">{{ user.username|slice:":1" }}</span>
+        <div><b>{{ user.get_full_name|default:user.username }}</b><small>{{ rol_nombre }}</small></div>
+      </div>
+      <a class="salir" href="{% url 'dashboard' %}?tutorial=1" title="Ver tutorial" aria-label="Ver tutorial" data-tour="ver-tutorial" data-ver-tutorial>{% icono "info" %}<span>Ver tutorial</span></a>
+      <a class="salir" href="{% url 'cambiar_contrasena' %}" title="Cambiar contraseña" aria-label="Cambiar contraseña">{% icono "lock" %}<span>Cambiar contraseña</span></a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="salir" title="Cerrar sesión" aria-label="Cerrar sesión">{% icono "log-out" %}<span>Cerrar sesión</span></button>
+      </form>
+    </div>
+  </aside>
+  <div class="principal">
+    <header class="topbar">
+      <button class="btn menu-btn" type="button" id="menu" aria-label="Menú" aria-controls="sidebar" aria-expanded="false">{% icono "menu" %}</button>
+      <h1>{% block encabezado %}{% endblock %}</h1>
+      <div class="acciones">{% block acciones %}{% endblock %}</div>
+    </header>
+    <main class="contenido">{% block contenido %}{% endblock %}</main>
+  </div>
+  <div class="toasts" id="toasts" role="status">
+    {% for m in messages %}<div class="toast">{% if m.level_tag == "error" %}{% icono "circle-alert" %}{% else %}{% icono "check" %}{% endif %}{{ m }}</div>{% endfor %}
+  </div>
+  {% if puede_capturar %}
+  <dialog id="confirmar" aria-labelledby="confirmar-titulo">
+    <form method="post">{% csrf_token %}
+      <h2 id="confirmar-titulo">Eliminar incidencia</h2>
+      <p>Se eliminará: <b data-texto></b>. Esta acción no se puede deshacer.</p>
+      <div class="acciones">
+        <button class="btn btn-outlined" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-danger">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
+</body>
+</html>

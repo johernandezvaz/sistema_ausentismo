@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}Dashboard{% endblock %}
+{% block encabezado %}Dashboard{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chart-4.6.3.min.js' %}" defer></script><script src="{% static 'js/graficas.js' %}" defer></script><script src="{% static 'js/tutorial.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+{% include "componentes/filtros.html" with con_reporte=True %}
+<section class="banda" aria-label="Resumen del periodo" data-tour="kpis">
+  <div class="kpi"><span class="label">Ausentismo general</span><span class="valor">{{ r.general.pct|pct }}</span><span class="caption">sobre {{ r.general.programados|num }} días programados</span>{% if r.general.estado %}<span class="ancla-tour" data-tour="semaforo">{% badge r.general %}</span>{% endif %}</div>
+  <div class="kpi"><span class="label">Días de ausencia</span><span class="valor">{{ r.general.ausencias|num }}</span><span class="caption">{% if filtros.tipo %}{{ filtros.tipo }}{% else %}tipos que cuentan como ausentismo{% endif %}</span></div>
+  <div class="kpi"><span class="label">Personas con ausencias</span><span class="valor">{{ r.personas_con_ausencia|num }} <small>/ {{ r.personas|length|num }}</small></span><span class="caption">con al menos una ausencia / plantilla</span></div>
+  <div class="kpi"><span class="label">Departamento con mayor %</span>{% with d=r.mayor_departamento %}<span class="valor texto" title="{{ d.nombre }}">{{ d.nombre|default:"—" }}</span>{% if d %}<span class="caption">{{ d.pct|pct }} · {{ d.ausencias|num }} de {{ d.programados|num }} días</span>{% endif %}{% endwith %}</div>
+</section>
+<div class="fila-2-1">
+  <section class="card" data-tarjeta>
+    <div class="card-cabecera"><div><h2>Ausentismo % por departamento</h2>{% include "componentes/periodo.html" %}</div>{% if r.general.ausencias %}{% include "componentes/toggle.html" %}{% endif %}</div>
+    {% if r.general.ausencias %}
+    <div data-panel="grafica"><div class="lienzo"><canvas data-grafica="departamentos" role="img" aria-label="Porcentaje de ausentismo por departamento"></canvas></div></div>
+    <div class="tabla-scroll" data-panel="tabla" hidden><table>
+      <thead><tr><th>Departamento</th><th class="num">Plantilla</th><th class="num">Programados</th><th class="num">Ausencias</th><th class="num">% ausentismo</th><th class="num">% del total</th></tr></thead>
+      <tbody>{% for d in r.departamentos %}<tr><td>{{ d.nombre }}</td><td class="num">{{ d.plantilla|num }}</td><td class="num">{{ d.programados|num }}</td><td class="num">{{ d.ausencias|num }}</td><td class="num">{{ d.pct|pct }}</td><td class="num">{{ d.pct_del_total|pct }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{% include "componentes/vacio.html" %}{% endif %}
+  </section>
+  {% include "componentes/grafica_tipos.html" %}
+</div>
+<section class="card" data-tarjeta>
+  <div class="card-cabecera"><div><h2>Tipos de ausentismo por departamento</h2>{% include "componentes/periodo.html" with nota="días de ausencia" %}</div>{% if r.general.ausencias %}{% include "componentes/toggle.html" %}{% endif %}</div>
+  {% if r.general.ausencias %}
+  <div data-panel="grafica">
+    <div class="lienzo"><canvas data-grafica="apiladas" role="img" aria-label="Días de ausencia por tipo y departamento"></canvas></div>
+    <div class="leyenda" data-leyenda="apiladas"></div>
+  </div>
+  <div class="tabla-scroll" data-panel="tabla" hidden><table>
+    <thead><tr><th>Departamento</th><th class="num">Días</th><th>Desglose por tipo</th></tr></thead>
+    <tbody>{% for d in r.departamentos %}<tr><td>{{ d.nombre }}</td><td class="num">{{ d.ausencias|num }}</td><td><div class="lista-chips">{% for t in d.desglose %}{% chip t.tipo t.dias %}{% empty %}<span class="muted">Sin ausencias</span>{% endfor %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{% include "componentes/vacio.html" %}{% endif %}
+</section>
+{% include "componentes/grafica_tendencia.html" %}
+{% include "componentes/tabla_turnos.html" %}
+<section class="card tabla">
+  <div class="card-cabecera"><div><h2>Personas con más ausencias</h2>{% include "componentes/periodo.html" %}</div><a class="btn btn-ghost" href="{% url 'empleados' %}?{{ filtros.query }}">Ver todas</a></div>
+  {% if top %}{% include "componentes/tabla_personas.html" with personas=top maximo=max_top simple=True %}
+  {% else %}<div class="card-cabecera">{% include "componentes/vacio.html" %}</div>{% endif %}
+</section>
+{{ graficas|json_script:"datos-graficas" }}
+{{ tutorial|json_script:"datos-tutorial" }}
+<div id="tutorial" data-url="{% url 'tutorial_visto' %}" data-csrf="{{ csrf_token }}" hidden></div>
+{% endblock %}

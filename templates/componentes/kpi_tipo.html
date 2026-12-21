@@ -1,0 +1,1 @@
+{% load ui %}<div class="kpi"><span class="label">Tipo más frecuente</span>{% with t=r.tipo_principal %}{% if t %}<span class="valor texto" title="{{ t.tipo }}">{{ t.tipo }}</span><span class="caption">{{ t.dias|num }} día{{ t.dias|pluralize }} · {{ t.pct|pct }} de las ausencias</span>{% else %}<span class="valor texto">—</span>{% endif %}{% endwith %}</div>

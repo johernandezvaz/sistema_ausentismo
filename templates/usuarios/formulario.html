@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static ui %}
+{% block titulo %}Nuevo usuario{% endblock %}
+{% block encabezado %}Nuevo usuario{% endblock %}
+{% block scripts %}<script src="{% static 'js/usuario.js' %}" defer></script>{% endblock %}
+{% block contenido %}
+<form class="card formulario" method="post">{% csrf_token %}
+  <div class="campo ancho"><label for="id_username">Usuario</label>{{ form.username }}<span class="caption">Con esto inicia sesión; puede ser su correo.</span>{% include "componentes/errores.html" with errores=form.username.errors %}</div>
+  <div class="campo"><label for="id_first_name">Nombre</label>{{ form.first_name }}{% include "componentes/errores.html" with errores=form.first_name.errors %}</div>
+  <div class="campo"><label for="id_last_name">Apellidos</label>{{ form.last_name }}{% include "componentes/errores.html" with errores=form.last_name.errors %}</div>
+  <div class="campo"><label for="id_email">Correo (opcional)</label>{{ form.email }}{% include "componentes/errores.html" with errores=form.email.errors %}</div>
+  <div class="campo"><label for="id_rol">Rol</label>{{ form.rol }}{% include "componentes/errores.html" with errores=form.rol.errors %}</div>
+  <fieldset class="campo ancho casillas" id="departamentos"><legend>Departamentos del supervisor</legend>
+    {% for d in form.departamentos %}<label class="casilla">{{ d.tag }}{{ d.choice_label }}</label>{% empty %}<span class="caption">Aún no hay departamentos; créalos primero en Catálogos.</span>{% endfor %}
+    {% include "componentes/errores.html" with errores=form.departamentos.errors %}
+  </fieldset>
+  <p class="equivale ancho">Al guardar se genera una contraseña temporal. La persona deberá cambiarla la primera vez que entre.</p>
+  <div class="acciones ancho"><button class="btn btn-primary">Crear usuario</button><a class="btn btn-outlined" href="{% url 'usuarios' %}">Cancelar</a></div>
+</form>
+{% endblock %}

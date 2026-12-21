@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}{% if catalogo %}{{ catalogo.titulo }}{% else %}Configuración{% endif %} · Catálogos{% endblock %}
+{% block encabezado %}Catálogos{% endblock %}
+{% block contenido %}
+<nav class="segmentado pestanas" aria-label="Catálogos">
+  {% for c in catalogos %}<a href="{% url 'catalogo' c.clave %}"{% if catalogo.clave == c.clave %} class="activo" aria-current="page"{% endif %}>{{ c.titulo }}</a>{% endfor %}
+  <a href="{% url 'catalogo_configuracion' %}"{% if es_configuracion %} class="activo" aria-current="page"{% endif %}>Configuración</a>
+</nav>
+{% block catalogo %}{% endblock %}
+{% endblock %}

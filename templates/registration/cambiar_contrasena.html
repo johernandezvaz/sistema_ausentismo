@@ -1,0 +1,27 @@
+{% load static ui %}<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cambiar contraseña · Dashboard de Asistencia</title>
+  {% include "componentes/head.html" %}
+</head>
+<body>
+  <main class="login">
+    <img src="{% static 'safe-demo_logo-blc-Photoroom.png' %}" alt="Safe Demo" width="750" height="520">
+    <div class="login-card">
+      <h1>Cambia tu contraseña</h1>
+      {% if user.perfil.debe_cambiar_contrasena %}<p>Entraste con una contraseña temporal. Elige la tuya para continuar.</p>{% endif %}
+      <form class="apilado" method="post">{% csrf_token %}
+        <input type="hidden" name="username" value="{{ user.username }}" autocomplete="username">
+        <div class="campo"><label for="id_old_password">Contraseña actual</label>{{ form.old_password }}{% include "componentes/errores.html" with errores=form.old_password.errors %}</div>
+        <div class="campo"><label for="id_new_password1">Nueva contraseña</label>{{ form.new_password1 }}<span class="caption">Mínimo 8 caracteres; no solo números ni una muy común.</span>{% include "componentes/errores.html" with errores=form.new_password1.errors %}</div>
+        <div class="campo"><label for="id_new_password2">Repite la nueva contraseña</label>{{ form.new_password2 }}{% include "componentes/errores.html" with errores=form.new_password2.errors %}</div>
+        <button class="btn btn-primary">Guardar contraseña</button>
+      </form>
+      {% if user.perfil.debe_cambiar_contrasena %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost">Cerrar sesión</button></form>
+      {% else %}<a class="btn btn-ghost" href="{% url 'dashboard' %}">Cancelar</a>{% endif %}
+    </div>
+  </main>
+</body>
+</html>
